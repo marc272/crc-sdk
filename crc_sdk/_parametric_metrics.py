@@ -21,7 +21,7 @@ class MetricOptions:
     return_periods: tuple[float, ...]
 
 
-def _cvar(distribution: cf.Distribution, level: float) -> float:
+def cvar(distribution: cf.Distribution, level: float) -> float:
     summary = distribution.statistics(metrics=(cf.Statistic.CVAR,), level=level)
     value = summary.values[cf.Statistic.CVAR].value
     assert value is not None
@@ -32,7 +32,7 @@ def premium(payout: FloatArray, pricing: Pricing) -> float:
     expected = float(payout.mean())
     if pricing.level is None:
         return expected
-    tail = _cvar(cf.Distribution.empirical(payout), pricing.level)
+    tail = cvar(cf.Distribution.empirical(payout), pricing.level)
     return (1 - pricing.rate) * expected + pricing.rate * tail
 
 
@@ -47,7 +47,7 @@ def tail_rows(
 
     return (
         *((f"var_{quantity}", p, quantile(p)) for p in options.levels),
-        *((f"cvar_{quantity}", p, _cvar(distribution, p)) for p in options.levels),
+        *((f"cvar_{quantity}", p, cvar(distribution, p)) for p in options.levels),
         # (T - 1) / T is the correctly rounded rank, which 1 - 1 / T can miss.
         *(
             (f"{quantity}_return_level", years, quantile((years - 1) / years))
