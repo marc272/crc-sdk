@@ -10,7 +10,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-import crc_framework as cf
 import numpy
 
 from ._parametric_metrics import cvar
@@ -67,8 +66,7 @@ class AmountProblem:
         uncovered = numpy.maximum(gap, 0.0)
         value = (1 - self.alpha) * float(uncovered.mean())
         if self.alpha:
-            tail = cvar(cf.Distribution.empirical(uncovered), self.beta)
-            value += self.alpha * tail
+            value += self.alpha * cvar(uncovered, self.beta)
         return value
 
 
